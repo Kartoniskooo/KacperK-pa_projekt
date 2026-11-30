@@ -1,0 +1,62 @@
+:root {
+    box-sizing: border-box;
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    --tlo: #f4f5f8;
+    --tekst: #1b1f2a;
+    --panel: #ffffff;
+    --ramka: #c9cedb;
+    --akcent: #2f5fd0;
+  }
+  html { scroll-padding-top: env(safe-area-inset-top, 0px); }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --tlo: #12151d; --tekst: #e8ebf3; --panel: #1c2030; --ramka: #343a50; --akcent: #7fa2ff;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --tlo: #12151d; --tekst: #e8ebf3; --panel: #1c2030; --ramka: #343a50; --akcent: #7fa2ff;
+    color-scheme: dark;
+  }
+  body {
+    margin: 0;
+    padding: 16px;
+    background: var(--tlo);
+    color: var(--tekst);
+    font-family: Georgia, "Times New Roman", serif;
+  }
+  h1 { font-size: 24px; margin: 0 0 12px 0; }
+  .calosc { display: flex; flex-wrap: wrap; gap: 16px; }
+  canvas {
+    width: 100%;
+    max-width: 560px;
+    background: #05060d;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+  .panel {
+    flex: 1;
+    min-width: 260px;
+    max-width: 420px;
+    background: var(--panel);
+    border: 1px solid var(--ramka);
+    border-radius: 8px;
+    padding: 16px;
+  }
+  .panel h2 { margin-top: 0; }
+  .komunikat { color: #c0392b; font-weight: bold; }
+  .waga { border-top: 1px solid var(--ramka); margin-top: 16px; padding-top: 12px; }
+  button {
+    font-size: 16px;
+    padding: 6px 14px;
+    margin: 0 4px;
+    border: 1px solid var(--akcent);
+    background: transparent;
+    color: var(--akcent);
+    border-radius: 6px;
+    cursor: pointer;
+  }
+  button:disabled { opacity: 0.4; cursor: not-allowed; }
+  .wynik { font-size: 22px; margin-top: 10px; }
+  .maly { font-size: 13px; margin-top: 16px; }

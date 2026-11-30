@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="styl.css">
+<title>Symulator Układu Słonecznego</title>
+</head>
+<body>
+
+<h1>Symulator Układu Słonecznego</h1>
+
+<section class="calosc">
+  <canvas id="mapa" width="600" height="600"></canvas>
+
+  <section class="panel">
+    <h2 id="nazwa">Kliknij planetę</h2>
+    <p id="komunikat" class="komunikat"></p>
+    <p id="masa"></p>
+    <p id="grawitacja"></p>
+    <p id="ciekawostka">Wybierz ciało na mapie, a tutaj pojawią się jego dane.</p>
+
+    <section class="waga">
+      <b>Kalkulator wagi</b>
+      <p>Twoja masa na Ziemi: <span id="masaUzytkownika">70</span> kg</p>
+      <button id="minus" disabled>-5</button>
+      <button id="plus" disabled>+5</button>
+      <section class="wynik" id="wynik">Najpierw wybierz ciało.</section>
+    </section>
+
+    <section class="maly">
+      <label><input type="checkbox" id="blad"> Symuluj błąd bazy danych</label>
+    </section>
+  </section>
+</section>
+
+<script>
+var baza = [
+  { id: 1, nazwa: "Merkury", masa: "3,30 × 10²³ kg", grawitacja: 3.7, ciekawostka: "Rok na Merkurym trwa tylko 88 ziemskich dni." },
+  { id: 2, nazwa: "Wenus", masa: "4,87 × 10²⁴ kg", grawitacja: 8.87, ciekawostka: "Wenus obraca się w przeciwną stronę niż większość planet." },
+  { id: 3, nazwa: "Ziemia", masa: "5,97 × 10²⁴ kg", grawitacja: 9.81, ciekawostka: "Ziemia jest jedyną znaną planetą z życiem." },
+  { id: 4, nazwa: "Mars", masa: "6,42 × 10²³ kg", grawitacja: 3.71, ciekawostka: "Na Marsie jest Olympus Mons, największy wulkan w Układzie Słonecznym." },
+  { id: 5, nazwa: "Jowisz", masa: "1,90 × 10²⁷ kg", grawitacja: 24.79, ciekawostka: "Wielka Czerwona Plama to burza trwająca setki lat." },
+  { id: 6, nazwa: "Saturn", masa: "5,68 × 10²⁶ kg", grawitacja: 10.44, ciekawostka: "Saturn jest tak lekki, że mógłby pływać w wodzie." },
+  { id: 7, nazwa: "Uran", masa: "8,68 × 10²⁵ kg", grawitacja: 8.69, ciekawostka: "Uran obraca się leżąc na boku." },
+  { id: 8, nazwa: "Neptun", masa: "1,02 × 10²⁶ kg", grawitacja: 11.15, ciekawostka: null },
+  { id: 9, nazwa: "Księżyc", masa: "7,35 × 10²² kg", grawitacja: 1.62, ciekawostka: "Księżyc co roku oddala się od Ziemi o około 3,8 cm." }
+];
+
+var ciala = [
+  { id: 1, kolor: "#b5b5b5", rozmiar: 4,  orbita: 50,  predkosc: 0.040, kat: 0,   rodzic: 0 },
+  { id: 2, kolor: "#e8c27a", rozmiar: 6,  orbita: 80,  predkosc: 0.030, kat: 1,   rodzic: 0 },
+  { id: 3, kolor: "#4a90e2", rozmiar: 7,  orbita: 112, predkosc: 0.025, kat: 2,   rodzic: 0 },
+  { id: 4, kolor: "#d9593b", rozmiar: 5,  orbita: 145, predkosc: 0.020, kat: 3,   rodzic: 0 },
+  { id: 5, kolor: "#d9a066", rozmiar: 13, orbita: 190, predkosc: 0.012, kat: 4,   rodzic: 0 },
+  { id: 6, kolor: "#e3d08a", rozmiar: 11, orbita: 230, predkosc: 0.009, kat: 5,   rodzic: 0 },
+  { id: 7, kolor: "#7fd6e0", rozmiar: 8,  orbita: 258, predkosc: 0.007, kat: 0.5, rodzic: 0 },
+  { id: 8, kolor: "#4a5fd9", rozmiar: 8,  orbita: 283, predkosc: 0.005, kat: 2.5, rodzic: 0 },
+  { id: 9, kolor: "#dddddd", rozmiar: 3,  orbita: 16,  predkosc: 0.080, kat: 0,   rodzic: 3 }
+];
+
+var plotno = document.getElementById("mapa");
+var pedzel = plotno.getContext("2d");
+var srodekX = 300;
+var srodekY = 300;
+
+var wybrane = null;
+var masaUzytkownika = 70;
+
+function pobierzRekord(id) {
+  if (document.getElementById("blad").checked) {
+    throw "Błąd odczytu pliku bazy";
+  }
+  for (var i = 0; i < baza.length; i++) {
+    if (baza[i].id == id) {
+      return baza[i];
+    }
+  }
+  return null;
+}
+
+function znajdzCialo(id) {
+  for (var i = 0; i < ciala.length; i++) {
+    if (ciala[i].id == id) {
+      return ciala[i];
+    }
+  }
+}
+
+function przesunCiala() {
+  for (var i = 0; i < ciala.length; i++) {
+    var c = ciala[i];
+    c.kat = c.kat + c.predkosc;
+    var startX = srodekX;
+    var startY = srodekY;
+    if (c.rodzic != 0) {
+      var r = znajdzCialo(c.rodzic);
+      startX = r.x;
+      startY = r.y;
+    }
+    c.x = startX + Math.cos(c.kat) * c.orbita;
+    c.y = startY + Math.sin(c.kat) * c.orbita;
+  }
+}
+
+function rysuj() {
+  pedzel.clearRect(0, 0, 600, 600);
+
+  pedzel.fillStyle = "#ffcc33";
+  pedzel.beginPath();
+  pedzel.arc(srodekX, srodekY, 18, 0, Math.PI * 2);
+  pedzel.fill();
+
+  for (var i = 0; i < ciala.length; i++) {
+    var c = ciala[i];
+
+    if (c.rodzic == 0) {
+      pedzel.strokeStyle = "#2a2f45";
+      pedzel.lineWidth = 1;
+      pedzel.beginPath();
+      pedzel.arc(srodekX, srodekY, c.orbita, 0, Math.PI * 2);
+      pedzel.stroke();
+    }
+
+    pedzel.fillStyle = c.kolor;
+    pedzel.beginPath();
+    pedzel.arc(c.x, c.y, c.rozmiar, 0, Math.PI * 2);
+    pedzel.fill();
+
+    if (c.id == wybrane) {
+      pedzel.strokeStyle = "white";
+      pedzel.lineWidth = 2;
+      pedzel.beginPath();
+      pedzel.arc(c.x, c.y, c.rozmiar + 4, 0, Math.PI * 2);
+      pedzel.stroke();
+    }
+  }
+}
+
+function petla() {
+  przesunCiala();
+  rysuj();
+}
+
+function pokazDane(id) {
+  var cialo = znajdzCialo(id);
+  var rekord;
+  document.getElementById("komunikat").innerText = "";
+
+  try {
+    rekord = pobierzRekord(id);
+  } catch (blad) {
+    document.getElementById("komunikat").innerText = "Błąd krytyczny bazy danych. Pokazuję dane awaryjne.";
+    rekord = { nazwa: "Ciało nr " + id, masa: "brak danych", grawitacja: 9.81, ciekawostka: "Brak danych." };
+  }
+
+  document.getElementById("nazwa").innerText = rekord.nazwa;
+  document.getElementById("masa").innerText = "Masa: " + rekord.masa;
+  document.getElementById("grawitacja").innerText = "Grawitacja: " + String(rekord.grawitacja).replace(".", ",") + " m/s²";
+
+  if (rekord.ciekawostka == null) {
+    document.getElementById("ciekawostka").innerText = "Brak danych historycznych w bazie";
+  } else {
+    document.getElementById("ciekawostka").innerText = rekord.ciekawostka;
+  }
+
+  document.getElementById("minus").disabled = false;
+  document.getElementById("plus").disabled = false;
+  policzWage();
+}
+
+function policzWage() {
+  if (wybrane == null) {
+    return;
+  }
+  var g;
+  try {
+    g = pobierzRekord(wybrane).grawitacja;
+  } catch (blad) {
+    g = 9.81;
+  }
+  var waga = masaUzytkownika * (g / 9.81);
+  var tekst = waga.toFixed(1).replace(".", ",");
+  document.getElementById("wynik").innerText = "Twoja waga na tym ciele: " + tekst + " kg";
+}
+
+function zmienMase(ile) {
+  var nowa = masaUzytkownika + ile;
+  if (nowa < 5 || nowa > 200) {
+    return;
+  }
+  masaUzytkownika = nowa;
+  document.getElementById("masaUzytkownika").innerText = masaUzytkownika;
+  policzWage();
+}
+
+plotno.addEventListener("click", function (zdarzenie) {
+  var obszar = plotno.getBoundingClientRect();
+  var skala = 600 / obszar.width;
+  var x = (zdarzenie.clientX - obszar.left) * skala;
+  var y = (zdarzenie.clientY - obszar.top) * skala;
+
+  for (var i = 0; i < ciala.length; i++) {
+    var c = ciala[i];
+    var dx = x - c.x;
+    var dy = y - c.y;
+    var odleglosc = Math.sqrt(dx * dx + dy * dy);
+    if (odleglosc <= c.rozmiar + 6) {
+      wybrane = c.id;
+      pokazDane(c.id);
+      return;
+    }
+  }
+});
+
+document.getElementById("plus").addEventListener("click", function () { zmienMase(5); });
+document.getElementById("minus").addEventListener("click", function () { zmienMase(-5); });
+
+przesunCiala();
+setInterval(petla, 30);
+</script>
+
+</body>
+</html>
