@@ -3,12 +3,16 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link rel="stylesheet" href="styl.css">
 <title>Symulator Układu Słonecznego</title>
+<link rel="stylesheet" href="styl.css">
 </head>
 <body>
 
 <h1>Symulator Układu Słonecznego</h1>
+
+<section class="gora">
+  <button id="widok" aria-pressed="false">Zaawansowany widok</button>
+</section>
 
 <section class="calosc">
   <canvas id="mapa" width="600" height="600"></canvas>
@@ -30,6 +34,7 @@
 
     <section class="maly">
       <label><input type="checkbox" id="blad"> Symuluj błąd bazy danych</label>
+      <p>Mapa jest poglądowa: odległości i ruch nie są w skali.</p>
     </section>
   </section>
 </section>
@@ -44,7 +49,19 @@ var baza = [
   { id: 6, nazwa: "Saturn", masa: "5,68 × 10²⁶ kg", grawitacja: 10.44, ciekawostka: "Saturn jest tak lekki, że mógłby pływać w wodzie." },
   { id: 7, nazwa: "Uran", masa: "8,68 × 10²⁵ kg", grawitacja: 8.69, ciekawostka: "Uran obraca się leżąc na boku." },
   { id: 8, nazwa: "Neptun", masa: "1,02 × 10²⁶ kg", grawitacja: 11.15, ciekawostka: null },
-  { id: 9, nazwa: "Księżyc", masa: "7,35 × 10²² kg", grawitacja: 1.62, ciekawostka: "Księżyc co roku oddala się od Ziemi o około 3,8 cm." }
+  { id: 9, nazwa: "Księżyc", masa: "7,35 × 10²² kg", grawitacja: 1.62, ciekawostka: "Księżyc co roku oddala się od Ziemi o około 3,8 cm." },
+  { id: 10, nazwa: "Io", masa: "8,93 × 10²² kg", grawitacja: 1.8, ciekawostka: "Io to najbardziej aktywne wulkanicznie ciało w Układzie Słonecznym. Księżyc Jowisza." },
+  { id: 11, nazwa: "Europa", masa: "4,80 × 10²² kg", grawitacja: 1.31, ciekawostka: "Pod lodową skorupą Europy prawdopodobnie jest ocean wody. Księżyc Jowisza." },
+  { id: 12, nazwa: "Ganimedes", masa: "1,48 × 10²³ kg", grawitacja: 1.43, ciekawostka: "Największy księżyc w Układzie Słonecznym, większy od Merkurego. Krąży wokół Jowisza." },
+  { id: 13, nazwa: "Kallisto", masa: "1,08 × 10²³ kg", grawitacja: 1.24, ciekawostka: "Ma jedną z najstarszych i najbardziej pokrytych kraterami powierzchni. Księżyc Jowisza." },
+  { id: 14, nazwa: "Tytan", masa: "1,35 × 10²³ kg", grawitacja: 1.35, ciekawostka: "Jedyny księżyc z gęstą atmosferą. Ma jeziora z ciekłych węglowodorów. Krąży wokół Saturna." },
+  { id: 15, nazwa: "Tytania", masa: "3,4 × 10²¹ kg", grawitacja: 0.38, ciekawostka: "Największy księżyc Urana." },
+  { id: 16, nazwa: "Tryton", masa: "2,14 × 10²² kg", grawitacja: 0.78, ciekawostka: "Tryton krąży wokół Neptuna w kierunku przeciwnym do obrotu planety." },
+  { id: 20, nazwa: "Kometa Halleya", masa: "2,2 × 10¹⁴ kg", grawitacja: null, ciekawostka: "Jądro ma około 15 km. Okrąża Słońce co około 76 lat, wróci w 2061 roku. Ruch na mapie jest poglądowy." },
+  { id: 21, nazwa: "Kometa Hale’a-Boppa", masa: null, grawitacja: null, ciekawostka: "Jądro ma około 60 km, jest jednym z największych znanych jąder komet. W 1997 roku widać ją było gołym okiem. Ruch na mapie jest poglądowy." },
+  { id: 22, nazwa: "Kometa Swifta-Tuttle’a", masa: null, grawitacja: null, ciekawostka: "Jądro ma około 26 km, okres obiegu około 133 lata. To źródło roju Perseidów. Ruch na mapie jest poglądowy." },
+  { id: 30, nazwa: "Voyager 1", masa: "ok. 825 kg (przy starcie)", grawitacja: null, ciekawostka: "Najdalszy obiekt stworzony przez człowieka. 18 listopada 2026 roku znalazł się w odległości jednego dnia świetlnego od Ziemi (ok. 173 j.a.). Pozycja na mapie jest poglądowa, poza skalą." },
+  { id: 31, nazwa: "Voyager 2", masa: "ok. 825 kg (przy starcie)", grawitacja: null, ciekawostka: "Jedyna sonda, która odwiedziła Urana i Neptuna. Jest ponad 140 j.a. od Ziemi. Pozycja na mapie jest poglądowa, poza skalą." }
 ];
 
 var ciala = [
@@ -56,8 +73,28 @@ var ciala = [
   { id: 6, kolor: "#e3d08a", rozmiar: 11, orbita: 230, predkosc: 0.009, kat: 5,   rodzic: 0 },
   { id: 7, kolor: "#7fd6e0", rozmiar: 8,  orbita: 258, predkosc: 0.007, kat: 0.5, rodzic: 0 },
   { id: 8, kolor: "#4a5fd9", rozmiar: 8,  orbita: 283, predkosc: 0.005, kat: 2.5, rodzic: 0 },
-  { id: 9, kolor: "#dddddd", rozmiar: 3,  orbita: 16,  predkosc: 0.080, kat: 0,   rodzic: 3 }
+  { id: 9, kolor: "#dddddd", rozmiar: 3,  orbita: 16,  predkosc: 0.080, kat: 0,   rodzic: 3 },
+
+  { id: 10, zaw: true, kolor: "#e6d25a", rozmiar: 2, orbita: 20, predkosc: 0.12, kat: 0,   rodzic: 5 },
+  { id: 11, zaw: true, kolor: "#d8cdb8", rozmiar: 2, orbita: 25, predkosc: 0.08, kat: 2,   rodzic: 5 },
+  { id: 12, zaw: true, kolor: "#a89f95", rozmiar: 2, orbita: 30, predkosc: 0.05, kat: 4,   rodzic: 5 },
+  { id: 13, zaw: true, kolor: "#6f6358", rozmiar: 2, orbita: 36, predkosc: 0.03, kat: 1,   rodzic: 5 },
+  { id: 14, zaw: true, kolor: "#e0a84a", rozmiar: 2, orbita: 19, predkosc: 0.05, kat: 3,   rodzic: 6 },
+  { id: 15, zaw: true, kolor: "#bdbdbd", rozmiar: 2, orbita: 14, predkosc: 0.07, kat: 1,   rodzic: 7 },
+  { id: 16, zaw: true, kolor: "#cfd6e6", rozmiar: 2, orbita: 14, predkosc: 0.06, kat: 5,   rodzic: 8 },
+
+  { id: 20, zaw: true, typ: "kometa", kolor: "#bfe3ff", rozmiar: 3, a: 165, b: 75, obrot: 0.6, predkosc: 0.015, kat: 1, rodzic: 0 },
+  { id: 21, zaw: true, typ: "kometa", kolor: "#bfe3ff", rozmiar: 3, a: 180, b: 85, obrot: 2.4, predkosc: 0.008, kat: 3, rodzic: 0 },
+  { id: 22, zaw: true, typ: "kometa", kolor: "#bfe3ff", rozmiar: 3, a: 150, b: 75, obrot: 4.2, predkosc: 0.012, kat: 5, rodzic: 0 },
+
+  { id: 30, zaw: true, typ: "sonda", etykieta: "Voyager 1", kolor: "#ffffff", rozmiar: 4, x: 540, y: 70,  rodzic: 0 },
+  { id: 31, zaw: true, typ: "sonda", etykieta: "Voyager 2", kolor: "#ffffff", rozmiar: 4, x: 75,  y: 535, rodzic: 0 }
 ];
+
+var pas = [];
+for (var i = 0; i < 180; i++) {
+  pas.push({ kat: Math.random() * Math.PI * 2, promien: 158 + Math.random() * 24 });
+}
 
 var plotno = document.getElementById("mapa");
 var pedzel = plotno.getContext("2d");
@@ -66,6 +103,8 @@ var srodekY = 300;
 
 var wybrane = null;
 var masaUzytkownika = 70;
+var zaawansowany = false;
+var tempo = 0.5;
 
 function pobierzRekord(id) {
   if (document.getElementById("blad").checked) {
@@ -90,16 +129,35 @@ function znajdzCialo(id) {
 function przesunCiala() {
   for (var i = 0; i < ciala.length; i++) {
     var c = ciala[i];
-    c.kat = c.kat + c.predkosc;
-    var startX = srodekX;
-    var startY = srodekY;
-    if (c.rodzic != 0) {
-      var r = znajdzCialo(c.rodzic);
-      startX = r.x;
-      startY = r.y;
+    if (c.zaw && !zaawansowany) {
+      continue;
     }
-    c.x = startX + Math.cos(c.kat) * c.orbita;
-    c.y = startY + Math.sin(c.kat) * c.orbita;
+    if (c.typ == "sonda") {
+      continue;
+    }
+    c.kat = c.kat + c.predkosc * tempo;
+
+    if (c.typ == "kometa") {
+      var f = Math.sqrt(c.a * c.a - c.b * c.b);
+      var lx = c.a * Math.cos(c.kat) - f;
+      var ly = c.b * Math.sin(c.kat);
+      c.x = srodekX + lx * Math.cos(c.obrot) - ly * Math.sin(c.obrot);
+      c.y = srodekY + lx * Math.sin(c.obrot) + ly * Math.cos(c.obrot);
+    } else {
+      var startX = srodekX;
+      var startY = srodekY;
+      if (c.rodzic != 0) {
+        var r = znajdzCialo(c.rodzic);
+        startX = r.x;
+        startY = r.y;
+      }
+      c.x = startX + Math.cos(c.kat) * c.orbita;
+      c.y = startY + Math.sin(c.kat) * c.orbita;
+    }
+  }
+
+  for (var j = 0; j < pas.length; j++) {
+    pas[j].kat = pas[j].kat + 0.006 * tempo;
   }
 }
 
@@ -111,21 +169,58 @@ function rysuj() {
   pedzel.arc(srodekX, srodekY, 18, 0, Math.PI * 2);
   pedzel.fill();
 
+  if (zaawansowany) {
+    pedzel.fillStyle = "#8a8a8a";
+    for (var j = 0; j < pas.length; j++) {
+      var px = srodekX + Math.cos(pas[j].kat) * pas[j].promien;
+      var py = srodekY + Math.sin(pas[j].kat) * pas[j].promien;
+      pedzel.fillRect(px, py, 1.5, 1.5);
+    }
+  }
+
   for (var i = 0; i < ciala.length; i++) {
     var c = ciala[i];
+    if (c.zaw && !zaawansowany) {
+      continue;
+    }
 
-    if (c.rodzic == 0) {
-      pedzel.strokeStyle = "#2a2f45";
-      pedzel.lineWidth = 1;
+    pedzel.strokeStyle = "#2a2f45";
+    pedzel.lineWidth = 1;
+    if (c.typ == "kometa") {
+      var f = Math.sqrt(c.a * c.a - c.b * c.b);
+      var srodekElipsyX = srodekX - f * Math.cos(c.obrot);
+      var srodekElipsyY = srodekY - f * Math.sin(c.obrot);
+      pedzel.beginPath();
+      pedzel.ellipse(srodekElipsyX, srodekElipsyY, c.a, c.b, c.obrot, 0, Math.PI * 2);
+      pedzel.stroke();
+    } else if (c.rodzic == 0 && c.typ != "sonda") {
       pedzel.beginPath();
       pedzel.arc(srodekX, srodekY, c.orbita, 0, Math.PI * 2);
       pedzel.stroke();
     }
 
+    if (c.typ == "kometa") {
+      var dx = c.x - srodekX;
+      var dy = c.y - srodekY;
+      var d = Math.sqrt(dx * dx + dy * dy);
+      pedzel.strokeStyle = "#bfe3ff";
+      pedzel.lineWidth = 1.5;
+      pedzel.beginPath();
+      pedzel.moveTo(c.x, c.y);
+      pedzel.lineTo(c.x + dx / d * 16, c.y + dy / d * 16);
+      pedzel.stroke();
+    }
+
     pedzel.fillStyle = c.kolor;
     pedzel.beginPath();
-    pedzel.arc(c.x, c.y, c.rozmiar, 0, Math.PI * 2);
-    pedzel.fill();
+    if (c.typ == "sonda") {
+      pedzel.fillRect(c.x - 3, c.y - 3, 6, 6);
+      pedzel.font = "12px Georgia";
+      pedzel.fillText(c.etykieta, c.x - 24, c.y + 18);
+    } else {
+      pedzel.arc(c.x, c.y, c.rozmiar, 0, Math.PI * 2);
+      pedzel.fill();
+    }
 
     if (c.id == wybrane) {
       pedzel.strokeStyle = "white";
@@ -142,8 +237,19 @@ function petla() {
   rysuj();
 }
 
+function wyczyscPanel() {
+  wybrane = null;
+  document.getElementById("nazwa").innerText = "Kliknij planetę";
+  document.getElementById("komunikat").innerText = "";
+  document.getElementById("masa").innerText = "";
+  document.getElementById("grawitacja").innerText = "";
+  document.getElementById("ciekawostka").innerText = "Wybierz ciało na mapie, a tutaj pojawią się jego dane.";
+  document.getElementById("minus").disabled = true;
+  document.getElementById("plus").disabled = true;
+  document.getElementById("wynik").innerText = "Najpierw wybierz ciało.";
+}
+
 function pokazDane(id) {
-  var cialo = znajdzCialo(id);
   var rekord;
   document.getElementById("komunikat").innerText = "";
 
@@ -155,8 +261,18 @@ function pokazDane(id) {
   }
 
   document.getElementById("nazwa").innerText = rekord.nazwa;
-  document.getElementById("masa").innerText = "Masa: " + rekord.masa;
-  document.getElementById("grawitacja").innerText = "Grawitacja: " + String(rekord.grawitacja).replace(".", ",") + " m/s²";
+
+  if (rekord.masa == null) {
+    document.getElementById("masa").innerText = "Masa: brak danych";
+  } else {
+    document.getElementById("masa").innerText = "Masa: " + rekord.masa;
+  }
+
+  if (rekord.grawitacja == null) {
+    document.getElementById("grawitacja").innerText = "Grawitacja: brak danych";
+  } else {
+    document.getElementById("grawitacja").innerText = "Grawitacja: " + String(rekord.grawitacja).replace(".", ",") + " m/s²";
+  }
 
   if (rekord.ciekawostka == null) {
     document.getElementById("ciekawostka").innerText = "Brak danych historycznych w bazie";
@@ -179,6 +295,10 @@ function policzWage() {
   } catch (blad) {
     g = 9.81;
   }
+  if (g == null) {
+    document.getElementById("wynik").innerText = "Brak danych o grawitacji tego ciała.";
+    return;
+  }
   var waga = masaUzytkownika * (g / 9.81);
   var tekst = waga.toFixed(1).replace(".", ",");
   document.getElementById("wynik").innerText = "Twoja waga na tym ciele: " + tekst + " kg";
@@ -200,15 +320,39 @@ plotno.addEventListener("click", function (zdarzenie) {
   var x = (zdarzenie.clientX - obszar.left) * skala;
   var y = (zdarzenie.clientY - obszar.top) * skala;
 
+  var najblizsze = null;
+  var najmniejszaOdleglosc = 9999;
+
   for (var i = 0; i < ciala.length; i++) {
     var c = ciala[i];
+    if (c.zaw && !zaawansowany) {
+      continue;
+    }
     var dx = x - c.x;
     var dy = y - c.y;
     var odleglosc = Math.sqrt(dx * dx + dy * dy);
-    if (odleglosc <= c.rozmiar + 6) {
-      wybrane = c.id;
-      pokazDane(c.id);
-      return;
+    if (odleglosc <= c.rozmiar + 6 && odleglosc < najmniejszaOdleglosc) {
+      najblizsze = c;
+      najmniejszaOdleglosc = odleglosc;
+    }
+  }
+
+  if (najblizsze != null) {
+    wybrane = najblizsze.id;
+    pokazDane(najblizsze.id);
+  }
+});
+
+document.getElementById("widok").addEventListener("click", function () {
+  zaawansowany = !zaawansowany;
+  if (zaawansowany) {
+    this.classList.add("wlaczony");
+    this.setAttribute("aria-pressed", "true");
+  } else {
+    this.classList.remove("wlaczony");
+    this.setAttribute("aria-pressed", "false");
+    if (wybrane != null && znajdzCialo(wybrane).zaw) {
+      wyczyscPanel();
     }
   }
 });
