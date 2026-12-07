@@ -23,6 +23,7 @@
     <p id="masa"></p>
     <p id="grawitacja"></p>
     <p id="ciekawostka">Wybierz ciało na mapie, a tutaj pojawią się jego dane.</p>
+    <p id="linkWikipedia" hidden><a id="wikipedia" href="#" target="_blank" rel="noopener">Czytaj w Wikipedii</a></p>
 
     <section class="waga">
       <b>Kalkulator wagi</b>
@@ -32,10 +33,28 @@
       <section class="wynik" id="wynik">Najpierw wybierz ciało.</section>
     </section>
 
+    <section class="deltav">
+      <b>Kalkulator delta V</b>
+      <p>Wysokość orbity: <input type="number" id="wysokoscOrbity" value="200" min="0" step="10"> km</p>
+      <table id="wynikDeltaV"></table>
+      <p class="maly">Wartości idealne: bez oporu atmosfery, strat grawitacyjnych i obrotu ciała. Dla gazowych olbrzymów promień to poziom 1 bara. Ucieczka dotyczy pola grawitacyjnego samego ciała.</p>
+    </section>
+
     <section class="maly">
       <label><input type="checkbox" id="blad"> Symuluj błąd bazy danych</label>
       <p>Mapa jest poglądowa: odległości i ruch nie są w skali.</p>
     </section>
+  </section>
+
+  <section class="porownywarka">
+    <h2>Porównywarka</h2>
+    <p>
+      <select id="cialoA" aria-label="Pierwsze ciało"></select>
+      <span> kontra </span>
+      <select id="cialoB" aria-label="Drugie ciało"></select>
+    </p>
+    <table id="tabela"></table>
+    <p class="maly">Doba to czas jednego obrotu wokół osi. Dla księżyców odległość od Słońca to odległość ich planety, a okres obiegu dotyczy orbity wokół planety.</p>
   </section>
 </section>
 
@@ -62,6 +81,49 @@ var baza = [
   { id: 22, nazwa: "Kometa Swifta-Tuttle’a", masa: null, grawitacja: null, ciekawostka: "Jądro ma około 26 km, okres obiegu około 133 lata. To źródło roju Perseidów. Ruch na mapie jest poglądowy." },
   { id: 30, nazwa: "Voyager 1", masa: "ok. 825 kg (przy starcie)", grawitacja: null, ciekawostka: "Najdalszy obiekt stworzony przez człowieka. 18 listopada 2026 roku znalazł się w odległości jednego dnia świetlnego od Ziemi (ok. 173 j.a.). Pozycja na mapie jest poglądowa, poza skalą." },
   { id: 31, nazwa: "Voyager 2", masa: "ok. 825 kg (przy starcie)", grawitacja: null, ciekawostka: "Jedyna sonda, która odwiedziła Urana i Neptuna. Jest ponad 140 j.a. od Ziemi. Pozycja na mapie jest poglądowa, poza skalą." }
+];
+
+var wikipedia = {
+  1: "https://pl.wikipedia.org/wiki/Merkury_(planeta)",
+  2: "https://pl.wikipedia.org/wiki/Wenus_(planeta)",
+  3: "https://pl.wikipedia.org/wiki/Ziemia",
+  4: "https://pl.wikipedia.org/wiki/Mars_(planeta)",
+  5: "https://pl.wikipedia.org/wiki/Jowisz_(planeta)",
+  6: "https://pl.wikipedia.org/wiki/Saturn_(planeta)",
+  7: "https://pl.wikipedia.org/wiki/Uran_(planeta)",
+  8: "https://pl.wikipedia.org/wiki/Neptun_(planeta)",
+  9: "https://pl.wikipedia.org/wiki/Ksi%C4%99%C5%BCyc",
+  10: "https://pl.wikipedia.org/wiki/Io_(ksi%C4%99%C5%BCyc)",
+  11: "https://pl.wikipedia.org/wiki/Europa_(ksi%C4%99%C5%BCyc)",
+  12: "https://pl.wikipedia.org/wiki/Ganimedes_(ksi%C4%99%C5%BCyc)",
+  13: "https://pl.wikipedia.org/wiki/Kallisto_(ksi%C4%99%C5%BCyc)",
+  14: "https://pl.wikipedia.org/wiki/Tytan_(ksi%C4%99%C5%BCyc)",
+  15: "https://pl.wikipedia.org/wiki/Tytania_(ksi%C4%99%C5%BCyc)",
+  16: "https://pl.wikipedia.org/wiki/Tryton_(ksi%C4%99%C5%BCyc)",
+  20: "https://pl.wikipedia.org/wiki/Kometa_Halleya",
+  21: "https://pl.wikipedia.org/w/index.php?search=Hale-Bopp",
+  22: "https://pl.wikipedia.org/w/index.php?search=Swift-Tuttle",
+  30: "https://pl.wikipedia.org/wiki/Voyager_1",
+  31: "https://pl.wikipedia.org/wiki/Voyager_2"
+};
+
+var porownanie = [
+  { id: 1,  masaKg: 3.30e23, promienKm: 2439.7, odlegloscMlnKm: 57.9,   dobaH: 1407.6, okresDni: 88.0 },
+  { id: 2,  masaKg: 4.87e24, promienKm: 6051.8, odlegloscMlnKm: 108.2,  dobaH: 5832.5, okresDni: 224.7 },
+  { id: 3,  masaKg: 5.97e24, promienKm: 6371.0, odlegloscMlnKm: 149.6,  dobaH: 23.9,   okresDni: 365.2 },
+  { id: 4,  masaKg: 6.42e23, promienKm: 3389.5, odlegloscMlnKm: 227.9,  dobaH: 24.6,   okresDni: 687.0 },
+  { id: 5,  masaKg: 1.90e27, promienKm: 69911,  odlegloscMlnKm: 778.5,  dobaH: 9.9,    okresDni: 4331 },
+  { id: 6,  masaKg: 5.68e26, promienKm: 58232,  odlegloscMlnKm: 1433.5, dobaH: 10.7,   okresDni: 10747 },
+  { id: 7,  masaKg: 8.68e25, promienKm: 25362,  odlegloscMlnKm: 2872.5, dobaH: 17.2,   okresDni: 30589 },
+  { id: 8,  masaKg: 1.02e26, promienKm: 24622,  odlegloscMlnKm: 4495.1, dobaH: 16.1,   okresDni: 59800 },
+  { id: 9,  masaKg: 7.35e22, promienKm: 1737.4, odlegloscMlnKm: 149.6,  dobaH: 655.7,  okresDni: 27.3 },
+  { id: 10, masaKg: 8.93e22, promienKm: 1821.6, odlegloscMlnKm: 778.5,  dobaH: 42.5,   okresDni: 1.77 },
+  { id: 11, masaKg: 4.80e22, promienKm: 1560.8, odlegloscMlnKm: 778.5,  dobaH: 85.2,   okresDni: 3.55 },
+  { id: 12, masaKg: 1.48e23, promienKm: 2634.1, odlegloscMlnKm: 778.5,  dobaH: 171.7,  okresDni: 7.16 },
+  { id: 13, masaKg: 1.08e23, promienKm: 2410.3, odlegloscMlnKm: 778.5,  dobaH: 400.5,  okresDni: 16.69 },
+  { id: 14, masaKg: 1.35e23, promienKm: 2574.7, odlegloscMlnKm: 1433.5, dobaH: 382.7,  okresDni: 15.95 },
+  { id: 15, masaKg: 3.4e21,  promienKm: 788.4,  odlegloscMlnKm: 2872.5, dobaH: 208.9,  okresDni: 8.71 },
+  { id: 16, masaKg: 2.14e22, promienKm: 1353.4, odlegloscMlnKm: 4495.1, dobaH: 141.0,  okresDni: 5.88 }
 ];
 
 var ciala = [
@@ -244,9 +306,11 @@ function wyczyscPanel() {
   document.getElementById("masa").innerText = "";
   document.getElementById("grawitacja").innerText = "";
   document.getElementById("ciekawostka").innerText = "Wybierz ciało na mapie, a tutaj pojawią się jego dane.";
+  document.getElementById("linkWikipedia").hidden = true;
   document.getElementById("minus").disabled = true;
   document.getElementById("plus").disabled = true;
   document.getElementById("wynik").innerText = "Najpierw wybierz ciało.";
+  policzDeltaV();
 }
 
 function pokazDane(id) {
@@ -280,9 +344,17 @@ function pokazDane(id) {
     document.getElementById("ciekawostka").innerText = rekord.ciekawostka;
   }
 
+  if (wikipedia[id]) {
+    document.getElementById("wikipedia").href = wikipedia[id];
+    document.getElementById("linkWikipedia").hidden = false;
+  } else {
+    document.getElementById("linkWikipedia").hidden = true;
+  }
+
   document.getElementById("minus").disabled = false;
   document.getElementById("plus").disabled = false;
   policzWage();
+  policzDeltaV();
 }
 
 function policzWage() {
@@ -359,6 +431,147 @@ document.getElementById("widok").addEventListener("click", function () {
 
 document.getElementById("plus").addEventListener("click", function () { zmienMase(5); });
 document.getElementById("minus").addEventListener("click", function () { zmienMase(-5); });
+
+var G = 6.674e-11;
+
+function policzDeltaV() {
+  var tabela = document.getElementById("wynikDeltaV");
+
+  if (wybrane == null) {
+    tabela.innerHTML = "<tr><td>Najpierw wybierz planetę lub księżyc.</td></tr>";
+    return;
+  }
+
+  var dane = szukajPorownania(wybrane);
+  if (dane == null) {
+    tabela.innerHTML = "<tr><td>Kalkulator działa tylko dla planet i księżyców.</td></tr>";
+    return;
+  }
+
+  var wysokosc = parseFloat(document.getElementById("wysokoscOrbity").value);
+  if (isNaN(wysokosc) || wysokosc < 0) {
+    wysokosc = 0;
+  }
+
+  var mu = G * dane.masaKg;
+  var R = dane.promienKm * 1000;
+  var r2 = R + wysokosc * 1000;
+
+  var dv1 = Math.sqrt(2 * mu * r2 / (R * (R + r2)));
+  var vApo = Math.sqrt(2 * mu * R / (r2 * (R + r2)));
+  var vOrbity = Math.sqrt(mu / r2);
+  var dv2 = vOrbity - vApo;
+
+  var dvOrbita = (dv1 + dv2) / 1000;
+  var dvUcieczka = Math.sqrt(2 * mu / R) / 1000;
+  var dvUcieczkaZOrbity = (Math.sqrt(2) - 1) * vOrbity / 1000;
+
+  var tekst = "<tr><td>Wejście na orbitę</td><td>" + dvOrbita.toFixed(2).replace(".", ",") + " km/s</td></tr>";
+  tekst += "<tr><td>Ucieczka z powierzchni</td><td>" + dvUcieczka.toFixed(2).replace(".", ",") + " km/s</td></tr>";
+  tekst += "<tr><td>Ucieczka z orbity</td><td>" + dvUcieczkaZOrbity.toFixed(2).replace(".", ",") + " km/s</td></tr>";
+  tabela.innerHTML = tekst;
+}
+
+var listaA = document.getElementById("cialoA");
+var listaB = document.getElementById("cialoB");
+
+function szukajWBazie(id) {
+  for (var i = 0; i < baza.length; i++) {
+    if (baza[i].id == id) {
+      return baza[i];
+    }
+  }
+}
+
+function szukajPorownania(id) {
+  for (var i = 0; i < porownanie.length; i++) {
+    if (porownanie[i].id == id) {
+      return porownanie[i];
+    }
+  }
+}
+
+function formatLiczby(x) {
+  if (x >= 100) {
+    return Math.round(x).toLocaleString("pl-PL");
+  }
+  if (x >= 10) {
+    return x.toFixed(1).replace(".", ",");
+  }
+  return x.toFixed(2).replace(".", ",");
+}
+
+function formatStosunku(s) {
+  if (s < 0.01) {
+    return "< 0,01";
+  }
+  return formatLiczby(s);
+}
+
+function tekstDoby(godziny) {
+  if (godziny >= 48) {
+    return formatLiczby(godziny / 24) + " dni";
+  }
+  return formatLiczby(godziny) + " h";
+}
+
+function tekstOkresu(dni) {
+  if (dni >= 730) {
+    return formatLiczby(dni / 365.25) + " lat";
+  }
+  return formatLiczby(dni) + " dni";
+}
+
+function wierszTabeli(nazwa, a, b, tekstA, tekstB) {
+  var najwieksza = Math.max(a, b);
+  var szerokoscA = a / najwieksza * 100;
+  var szerokoscB = b / najwieksza * 100;
+  var wiersz = "<tr>";
+  wiersz += "<td>" + nazwa + "</td>";
+  wiersz += "<td>" + tekstA + "<span class='pasek' style='width:" + szerokoscA + "%'></span></td>";
+  wiersz += "<td>" + tekstB + "<span class='pasek pasekB' style='width:" + szerokoscB + "%'></span></td>";
+  wiersz += "<td>" + formatStosunku(a / b) + "</td>";
+  wiersz += "</tr>";
+  return wiersz;
+}
+
+function porownaj() {
+  var idA = listaA.value;
+  var idB = listaB.value;
+  var pA = szukajPorownania(idA);
+  var pB = szukajPorownania(idB);
+  var bA = szukajWBazie(idA);
+  var bB = szukajWBazie(idB);
+  var powierzchniaA = 4 * Math.PI * pA.promienKm * pA.promienKm / 1000000;
+  var powierzchniaB = 4 * Math.PI * pB.promienKm * pB.promienKm / 1000000;
+
+  var tabela = "<tr><th>Parametr</th><th class='kolA'>" + bA.nazwa + "</th><th class='kolB'>" + bB.nazwa + "</th><th>A / B</th></tr>";
+  tabela += wierszTabeli("Masa", pA.masaKg, pB.masaKg, bA.masa, bB.masa);
+  tabela += wierszTabeli("Promień", pA.promienKm, pB.promienKm, formatLiczby(pA.promienKm) + " km", formatLiczby(pB.promienKm) + " km");
+  tabela += wierszTabeli("Powierzchnia", powierzchniaA, powierzchniaB, formatLiczby(powierzchniaA) + " mln km²", formatLiczby(powierzchniaB) + " mln km²");
+  tabela += wierszTabeli("Odległość od Słońca", pA.odlegloscMlnKm, pB.odlegloscMlnKm, formatLiczby(pA.odlegloscMlnKm) + " mln km", formatLiczby(pB.odlegloscMlnKm) + " mln km");
+  tabela += wierszTabeli("Długość doby", pA.dobaH, pB.dobaH, tekstDoby(pA.dobaH), tekstDoby(pB.dobaH));
+  tabela += wierszTabeli("Okres obiegu", pA.okresDni, pB.okresDni, tekstOkresu(pA.okresDni), tekstOkresu(pB.okresDni));
+  tabela += wierszTabeli("Grawitacja", bA.grawitacja, bB.grawitacja, formatLiczby(bA.grawitacja) + " m/s²", formatLiczby(bB.grawitacja) + " m/s²");
+  document.getElementById("tabela").innerHTML = tabela;
+}
+
+function wypelnijListy() {
+  for (var i = 0; i < porownanie.length; i++) {
+    var nazwa = szukajWBazie(porownanie[i].id).nazwa;
+    listaA.innerHTML += "<option value='" + porownanie[i].id + "'>" + nazwa + "</option>";
+    listaB.innerHTML += "<option value='" + porownanie[i].id + "'>" + nazwa + "</option>";
+  }
+  listaA.value = 3;
+  listaB.value = 4;
+}
+
+listaA.addEventListener("change", porownaj);
+listaB.addEventListener("change", porownaj);
+wypelnijListy();
+porownaj();
+document.getElementById("wysokoscOrbity").addEventListener("input", policzDeltaV);
+policzDeltaV();
 
 przesunCiala();
 setInterval(petla, 30);
