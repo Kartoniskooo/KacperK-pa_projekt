@@ -7,16 +7,17 @@
   --panel: #ffffff;
   --ramka: #c9cedb;
   --akcent: #2f5fd0;
+  --akcent2: #c4562d;
 }
 html { scroll-padding-top: env(safe-area-inset-top, 0px); }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --tlo: #12151d; --tekst: #e8ebf3; --panel: #1c2030; --ramka: #343a50; --akcent: #7fa2ff;
+    --tlo: #12151d; --tekst: #e8ebf3; --panel: #1c2030; --ramka: #343a50; --akcent: #7fa2ff; --akcent2: #ff9a6b;
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
-  --tlo: #12151d; --tekst: #e8ebf3; --panel: #1c2030; --ramka: #343a50; --akcent: #7fa2ff;
+  --tlo: #12151d; --tekst: #e8ebf3; --panel: #1c2030; --ramka: #343a50; --akcent: #7fa2ff; --akcent2: #ff9a6b;
   color-scheme: dark;
 }
 body {
@@ -32,6 +33,9 @@ h1 { font-size: 24px; margin: 0 0 12px 0; }
 canvas {
   width: 100%;
   max-width: 560px;
+  height: auto;
+  aspect-ratio: 1 / 1;
+  align-self: flex-start;
   background: #05060d;
   border-radius: 8px;
   cursor: pointer;
@@ -47,7 +51,7 @@ canvas {
 }
 .panel h2 { margin-top: 0; }
 .komunikat { color: #c0392b; font-weight: bold; }
-.waga { border-top: 1px solid var(--ramka); margin-top: 16px; padding-top: 12px; }
+.waga, .deltav { border-top: 1px solid var(--ramka); margin-top: 16px; padding-top: 12px; }
 button {
   font-size: 16px;
   padding: 6px 14px;
@@ -63,3 +67,38 @@ button.wlaczony { background: var(--akcent); color: var(--panel); }
 .gora button { margin-left: 0; }
 .wynik { font-size: 22px; margin-top: 10px; }
 .maly { font-size: 13px; margin-top: 16px; }
+
+a { color: var(--akcent); }
+.porownywarka {
+  flex: 1;
+  min-width: 320px;
+  max-width: 560px;
+  background: var(--panel);
+  border: 1px solid var(--ramka);
+  border-radius: 8px;
+  padding: 16px;
+}
+.porownywarka h2 { margin-top: 0; }
+select {
+  font-size: 15px;
+  padding: 4px 6px;
+  background: var(--panel);
+  color: var(--tekst);
+  border: 1px solid var(--ramka);
+  border-radius: 6px;
+}
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th, td { text-align: left; padding: 6px 4px; border-bottom: 1px solid var(--ramka); vertical-align: top; }
+.kolA { color: var(--akcent); }
+.kolB { color: var(--akcent2); }
+.pasek { display: block; height: 6px; min-width: 2px; margin-top: 3px; border-radius: 3px; background: var(--akcent); }
+.pasekB { background: var(--akcent2); }
+input[type="number"] {
+  width: 80px;
+  font-size: 15px;
+  padding: 4px 6px;
+  background: var(--panel);
+  color: var(--tekst);
+  border: 1px solid var(--ramka);
+  border-radius: 6px;
+}
