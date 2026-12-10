@@ -102,3 +102,8 @@ input[type="number"] {
   border: 1px solid var(--ramka);
   border-radius: 6px;
 }
+.gora, .czas { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 12px; }
+.czas button { margin: 0; }
+input[type="text"] { width: 200px; font-size: 15px; padding: 4px 6px; background: var(--panel); color: var(--tekst); border: 1px solid var(--ramka); border-radius: 6px; }
+input[type="date"] { font-size: 15px; padding: 3px 6px; background: var(--panel); color: var(--tekst); border: 1px solid var(--ramka); border-radius: 6px; }
+canvas { cursor: grab; touch-action: none; }
