@@ -12,6 +12,19 @@
 
 <section class="gora">
   <button id="widok" aria-pressed="false">Zaawansowany widok</button>
+  <input type="text" id="szukaj" list="listaCial" placeholder="Szukaj ciała..." aria-label="Szukaj ciała">
+  <datalist id="listaCial"></datalist>
+</section>
+
+<section class="czas">
+  <button id="pauza">Pauza</button>
+  <button id="wolniej">Wolniej</button>
+  <input type="range" id="suwak" min="0.1" max="8" step="0.1" value="0.5" aria-label="Prędkość symulacji">
+  <button id="szybciej">Szybciej</button>
+  <span id="tempoTekst"></span>
+  <label>Data: <input type="date" id="dataSym"></label>
+  <button id="dzis">Dziś</button>
+  <button id="wysrodkuj">Wyśrodkuj mapę</button>
 </section>
 
 <section class="calosc">
@@ -42,7 +55,7 @@
 
     <section class="maly">
       <label><input type="checkbox" id="blad"> Symuluj błąd bazy danych</label>
-      <p>Mapa jest poglądowa: odległości i ruch nie są w skali.</p>
+      <p>Mapa jest poglądowa: odległości nie są w skali. Planety są ustawione według wybranej daty (orbity uproszczone do kół), a księżyce i komety poruszają się poglądowo. Kółko myszy przybliża mapę, a przeciągnięcie ją przesuwa.</p>
     </section>
   </section>
 
@@ -153,10 +166,81 @@ var ciala = [
   { id: 31, zaw: true, typ: "sonda", etykieta: "Voyager 2", kolor: "#ffffff", rozmiar: 4, x: 75,  y: 535, rodzic: 0 }
 ];
 
-var pas = [];
+var pasy = [];
 for (var i = 0; i < 180; i++) {
-  pas.push({ kat: Math.random() * Math.PI * 2, promien: 158 + Math.random() * 24 });
+  pasy.push({ kat: Math.random() * Math.PI * 2, promien: 158 + Math.random() * 24, predkosc: 0.006 });
 }
+for (var i = 0; i < 260; i++) {
+  pasy.push({ kat: Math.random() * Math.PI * 2, promien: 322 + Math.random() * 63, predkosc: 0.0015 });
+}
+
+var efemerydy = {
+  1: [252.25, 87.969], 2: [181.98, 224.701], 3: [100.46, 365.256], 4: [355.45, 686.98],
+  5: [34.40, 4332.59], 6: [49.94, 10759.22], 7: [313.23, 30688.5], 8: [304.88, 60182]
+};
+for (var i = 0; i < ciala.length; i++) {
+  if (efemerydy[ciala[i].id]) {
+    ciala[i].L0 = efemerydy[ciala[i].id][0];
+    ciala[i].okresDni = efemerydy[ciala[i].id][1];
+  }
+}
+
+var cyfryIndeksu = ["⁰", "¹", "²", "³", "⁴", "⁵", "⁶", "⁷", "⁸", "⁹"];
+
+function formatMasy(masa) {
+  var czesci = masa.toExponential(2).split("e");
+  var wykladnik = String(parseInt(czesci[1]));
+  var zapis = "";
+  for (var k = 0; k < wykladnik.length; k++) {
+    zapis += cyfryIndeksu[wykladnik[k]];
+  }
+  return czesci[0].replace(".", ",") + " × 10" + zapis + " kg";
+}
+
+function adresWikipedii(tytul) {
+  return "https://pl.wikipedia.org/wiki/" + encodeURI(tytul);
+}
+
+var ksiezyce = [
+  [50, "Fobos", 1.0659e16, 11.1, 0.0057, 0.319, 4, 9, 1.5, "#a39a8c", "Fobos_(księżyc)", "Krąży tak blisko Marsa, że okrąża go około trzy razy na dobę."],
+  [51, "Deimos", 1.4762e15, 6.2, 0.003, 1.263, 4, 13, 1.5, "#b3a899", "Deimos_(księżyc)", "Maleńki, nieregularny księżyc Marsa."],
+  [52, "Mimas", 3.75e19, 198.2, 0.064, 0.942, 6, 14, 2, "#c8c8c8", "Mimas_(księżyc)", "Ogromny krater Herschel sprawia, że przypomina Gwiazdę Śmierci."],
+  [53, "Enceladus", 1.08e20, 252.1, 0.113, 1.370, 6, 17, 2, "#f2f2f2", "Enceladus_(księżyc)", "Z jego bieguna południowego tryskają gejzery wody."],
+  [54, "Tetyda", 6.17e20, 531.1, 0.146, 1.888, 6, 22, 2, "#dcdcdc", "Tetyda_(księżyc)", "Ma gigantyczny kanion Ithaca Chasma."],
+  [55, "Dione", 1.095e21, 561.4, 0.232, 2.737, 6, 26, 2, "#cfcfcf", "Dione_(księżyc)", "Składa się głównie z lodu wodnego i skał."],
+  [56, "Rea", 2.31e21, 763.8, 0.264, 4.518, 6, 30, 2, "#bdbdbd", "Rea_(księżyc)", "Drugi co do wielkości księżyc Saturna."],
+  [57, "Japet", 1.81e21, 734.5, 0.223, 79.33, 6, 38, 2, "#a8a090", "Japet_(księżyc)", "Jedna jego półkula jest jasna, a druga bardzo ciemna."],
+  [58, "Miranda", 6.6e19, 235.8, 0.079, 1.413, 7, 11, 1.5, "#b5c4c8", "Miranda_(księżyc)", "Ma ogromne klify i dziwnie pofałdowaną powierzchnię."],
+  [59, "Ariel", 1.25e21, 578.9, 0.27, 2.520, 7, 17, 2, "#c4ced0", "Ariel_(księżyc)", "Jego powierzchnię przecinają kaniony i doliny."],
+  [60, "Umbriel", 1.28e21, 584.7, 0.23, 4.144, 7, 20, 2, "#8c9498", "Umbriel_(księżyc)", "Jest jednym z ciemniejszych księżyców Urana."],
+  [61, "Oberon", 3.1e21, 761.4, 0.35, 13.46, 7, 24, 2, "#a9a29a", "Oberon_(księżyc)", "Drugi co do wielkości księżyc Urana."]
+];
+
+for (var i = 0; i < ksiezyce.length; i++) {
+  var k = ksiezyce[i];
+  baza.push({ id: k[0], nazwa: k[1], masa: formatMasy(k[2]), grawitacja: k[4], ciekawostka: k[11] });
+  wikipedia[k[0]] = adresWikipedii(k[10]);
+  porownanie.push({ id: k[0], masaKg: k[2], promienKm: k[3], odlegloscMlnKm: szukajPorownania(k[6]).odlegloscMlnKm, dobaH: k[5] * 24, okresDni: k[5] });
+  ciala.push({ id: k[0], zaw: true, kolor: k[9], rozmiar: k[8], orbita: k[7], predkosc: 0.2 / Math.sqrt(k[5]), kat: Math.random() * 6.28, rodzic: k[6] });
+}
+
+var karlowate = [
+  [41, "Pluton", 1.303e22, 1188.3, 0.62, 90560, 153.3, 5906.4, 238.93, 335, 3, "#c9b8a6", "Pluton_(planeta_karłowata)", "Do 2006 roku uchodził za dziewiątą planetę."],
+  [42, "Ceres", 9.38e20, 469.7, 0.28, 1681, 9.1, 413.7, 250, 170, 2.5, "#9a9a9a", "Ceres_(planeta_karłowata)", "Największy obiekt w pasie asteroid."],
+  [43, "Eris", 1.66e22, 1163, 0.82, 203830, 25.9, 10125, 20, 410, 3, "#e0e0e0", "Eris_(planeta_karłowata)", "Jej odkrycie w 2005 roku zmieniło definicję planety."]
+];
+
+for (var i = 0; i < karlowate.length; i++) {
+  var d = karlowate[i];
+  baza.push({ id: d[0], nazwa: d[1], masa: formatMasy(d[2]), grawitacja: d[4], ciekawostka: d[13] });
+  wikipedia[d[0]] = adresWikipedii(d[12]);
+  porownanie.push({ id: d[0], masaKg: d[2], promienKm: d[3], odlegloscMlnKm: d[7], dobaH: d[6], okresDni: d[5] });
+  ciala.push({ id: d[0], zaw: true, kolor: d[11], rozmiar: d[10], orbita: d[9], kat: 0, rodzic: 0, L0: d[8], okresDni: d[5] });
+}
+
+baza.push({ id: 40, nazwa: "Słońce", masa: "1,99 × 10³⁰ kg", grawitacja: 274, ciekawostka: "Zawiera około 99,8% masy całego Układu Słonecznego." });
+wikipedia[40] = adresWikipedii("Słońce");
+ciala.push({ id: 40, typ: "slonce", kolor: "#ffcc33", rozmiar: 18, x: 300, y: 300, rodzic: 0 });
 
 var plotno = document.getElementById("mapa");
 var pedzel = plotno.getContext("2d");
@@ -167,6 +251,12 @@ var wybrane = null;
 var masaUzytkownika = 70;
 var zaawansowany = false;
 var tempo = 0.5;
+var pauza = false;
+var zoom = 1;
+var przX = 0;
+var przY = 0;
+var dataSym = new Date();
+var J2000 = Date.UTC(2000, 0, 1, 12);
 
 function pobierzRekord(id) {
   if (document.getElementById("blad").checked) {
@@ -189,15 +279,27 @@ function znajdzCialo(id) {
 }
 
 function przesunCiala() {
+  var krok = tempo;
+  if (pauza) {
+    krok = 0;
+  }
+  dataSym.setTime(dataSym.getTime() + 1.45 * krok * 86400000);
+  var dni = (dataSym.getTime() - J2000) / 86400000;
+
   for (var i = 0; i < ciala.length; i++) {
     var c = ciala[i];
+    if (c.typ == "sonda" || c.typ == "slonce") {
+      continue;
+    }
     if (c.zaw && !zaawansowany) {
       continue;
     }
-    if (c.typ == "sonda") {
-      continue;
+
+    if (c.L0 != undefined) {
+      c.kat = (c.L0 + 360 * dni / c.okresDni) * Math.PI / 180;
+    } else {
+      c.kat = c.kat + c.predkosc * krok;
     }
-    c.kat = c.kat + c.predkosc * tempo;
 
     if (c.typ == "kometa") {
       var f = Math.sqrt(c.a * c.a - c.b * c.b);
@@ -214,40 +316,55 @@ function przesunCiala() {
         startY = r.y;
       }
       c.x = startX + Math.cos(c.kat) * c.orbita;
-      c.y = startY + Math.sin(c.kat) * c.orbita;
+      c.y = startY - Math.sin(c.kat) * c.orbita;
     }
   }
 
-  for (var j = 0; j < pas.length; j++) {
-    pas[j].kat = pas[j].kat + 0.006 * tempo;
+  for (var j = 0; j < pasy.length; j++) {
+    pasy[j].kat = pasy[j].kat + pasy[j].predkosc * krok;
   }
 }
 
 function rysuj() {
   pedzel.clearRect(0, 0, 600, 600);
+  pedzel.save();
+  pedzel.translate(300 + przX, 300 + przY);
+  pedzel.scale(zoom, zoom);
+  pedzel.translate(-300, -300);
+  var cienka = 1 / zoom;
 
   pedzel.fillStyle = "#ffcc33";
   pedzel.beginPath();
   pedzel.arc(srodekX, srodekY, 18, 0, Math.PI * 2);
   pedzel.fill();
+  if (wybrane == 40) {
+    pedzel.strokeStyle = "white";
+    pedzel.lineWidth = 2 * cienka;
+    pedzel.beginPath();
+    pedzel.arc(srodekX, srodekY, 22, 0, Math.PI * 2);
+    pedzel.stroke();
+  }
 
   if (zaawansowany) {
     pedzel.fillStyle = "#8a8a8a";
-    for (var j = 0; j < pas.length; j++) {
-      var px = srodekX + Math.cos(pas[j].kat) * pas[j].promien;
-      var py = srodekY + Math.sin(pas[j].kat) * pas[j].promien;
+    for (var j = 0; j < pasy.length; j++) {
+      var px = srodekX + Math.cos(pasy[j].kat) * pasy[j].promien;
+      var py = srodekY - Math.sin(pasy[j].kat) * pasy[j].promien;
       pedzel.fillRect(px, py, 1.5, 1.5);
     }
   }
 
   for (var i = 0; i < ciala.length; i++) {
     var c = ciala[i];
+    if (c.typ == "slonce") {
+      continue;
+    }
     if (c.zaw && !zaawansowany) {
       continue;
     }
 
     pedzel.strokeStyle = "#2a2f45";
-    pedzel.lineWidth = 1;
+    pedzel.lineWidth = cienka;
     if (c.typ == "kometa") {
       var f = Math.sqrt(c.a * c.a - c.b * c.b);
       var srodekElipsyX = srodekX - f * Math.cos(c.obrot);
@@ -266,7 +383,7 @@ function rysuj() {
       var dy = c.y - srodekY;
       var d = Math.sqrt(dx * dx + dy * dy);
       pedzel.strokeStyle = "#bfe3ff";
-      pedzel.lineWidth = 1.5;
+      pedzel.lineWidth = 1.5 * cienka;
       pedzel.beginPath();
       pedzel.moveTo(c.x, c.y);
       pedzel.lineTo(c.x + dx / d * 16, c.y + dy / d * 16);
@@ -286,17 +403,26 @@ function rysuj() {
 
     if (c.id == wybrane) {
       pedzel.strokeStyle = "white";
-      pedzel.lineWidth = 2;
+      pedzel.lineWidth = 2 * cienka;
       pedzel.beginPath();
       pedzel.arc(c.x, c.y, c.rozmiar + 4, 0, Math.PI * 2);
       pedzel.stroke();
     }
+  }
+  pedzel.restore();
+}
+
+function pokazDate() {
+  var pole = document.getElementById("dataSym");
+  if (document.activeElement != pole) {
+    pole.value = dataSym.toISOString().slice(0, 10);
   }
 }
 
 function petla() {
   przesunCiala();
   rysuj();
+  pokazDate();
 }
 
 function wyczyscPanel() {
@@ -386,11 +512,70 @@ function zmienMase(ile) {
   policzWage();
 }
 
-plotno.addEventListener("click", function (zdarzenie) {
+var przeciaga = false;
+var przesunieto = false;
+var startMyszyX = 0;
+var startMyszyY = 0;
+var startPrzX = 0;
+var startPrzY = 0;
+
+function pozycjaNaPlotnie(zdarzenie) {
   var obszar = plotno.getBoundingClientRect();
   var skala = 600 / obszar.width;
-  var x = (zdarzenie.clientX - obszar.left) * skala;
-  var y = (zdarzenie.clientY - obszar.top) * skala;
+  return { x: (zdarzenie.clientX - obszar.left) * skala, y: (zdarzenie.clientY - obszar.top) * skala };
+}
+
+plotno.addEventListener("pointerdown", function (zdarzenie) {
+  var p = pozycjaNaPlotnie(zdarzenie);
+  przeciaga = true;
+  przesunieto = false;
+  startMyszyX = p.x;
+  startMyszyY = p.y;
+  startPrzX = przX;
+  startPrzY = przY;
+});
+
+plotno.addEventListener("pointermove", function (zdarzenie) {
+  if (przeciaga) {
+    var p = pozycjaNaPlotnie(zdarzenie);
+    var dx = p.x - startMyszyX;
+    var dy = p.y - startMyszyY;
+    if (Math.abs(dx) > 4 || Math.abs(dy) > 4) {
+      przesunieto = true;
+    }
+    if (przesunieto) {
+      przX = startPrzX + dx;
+      przY = startPrzY + dy;
+    }
+  }
+});
+
+plotno.addEventListener("pointerup", function () { przeciaga = false; });
+plotno.addEventListener("pointerleave", function () { przeciaga = false; });
+
+plotno.addEventListener("wheel", function (zdarzenie) {
+  zdarzenie.preventDefault();
+  var p = pozycjaNaPlotnie(zdarzenie);
+  var swiatX = (p.x - 300 - przX) / zoom + 300;
+  var swiatY = (p.y - 300 - przY) / zoom + 300;
+  if (zdarzenie.deltaY < 0) {
+    zoom = zoom * 1.15;
+  } else {
+    zoom = zoom / 1.15;
+  }
+  zoom = Math.max(0.4, Math.min(10, zoom));
+  przX = p.x - 300 - (swiatX - 300) * zoom;
+  przY = p.y - 300 - (swiatY - 300) * zoom;
+}, { passive: false });
+
+plotno.addEventListener("click", function (zdarzenie) {
+  if (przesunieto) {
+    przesunieto = false;
+    return;
+  }
+  var p = pozycjaNaPlotnie(zdarzenie);
+  var x = (p.x - 300 - przX) / zoom + 300;
+  var y = (p.y - 300 - przY) / zoom + 300;
 
   var najblizsze = null;
   var najmniejszaOdleglosc = 9999;
@@ -402,8 +587,8 @@ plotno.addEventListener("click", function (zdarzenie) {
     }
     var dx = x - c.x;
     var dy = y - c.y;
-    var odleglosc = Math.sqrt(dx * dx + dy * dy);
-    if (odleglosc <= c.rozmiar + 6 && odleglosc < najmniejszaOdleglosc) {
+    var odleglosc = Math.sqrt(dx * dx + dy * dy) * zoom;
+    if (odleglosc <= c.rozmiar * zoom + 6 && odleglosc < najmniejszaOdleglosc) {
       najblizsze = c;
       najmniejszaOdleglosc = odleglosc;
     }
@@ -415,19 +600,86 @@ plotno.addEventListener("click", function (zdarzenie) {
   }
 });
 
-document.getElementById("widok").addEventListener("click", function () {
-  zaawansowany = !zaawansowany;
-  if (zaawansowany) {
-    this.classList.add("wlaczony");
-    this.setAttribute("aria-pressed", "true");
+function ustawWidok(wlacz) {
+  zaawansowany = wlacz;
+  var przycisk = document.getElementById("widok");
+  if (wlacz) {
+    przycisk.classList.add("wlaczony");
+    przycisk.setAttribute("aria-pressed", "true");
+    if (zoom > 0.7) {
+      zoom = 0.7;
+      przX = 0;
+      przY = 0;
+    }
   } else {
-    this.classList.remove("wlaczony");
-    this.setAttribute("aria-pressed", "false");
+    przycisk.classList.remove("wlaczony");
+    przycisk.setAttribute("aria-pressed", "false");
     if (wybrane != null && znajdzCialo(wybrane).zaw) {
       wyczyscPanel();
     }
   }
+}
+
+document.getElementById("widok").addEventListener("click", function () { ustawWidok(!zaawansowany); });
+
+function szukajCiala() {
+  var pole = document.getElementById("szukaj");
+  var tekst = pole.value.trim().toLowerCase();
+  if (tekst == "") {
+    return;
+  }
+  var znaleziony = null;
+  for (var i = 0; i < baza.length; i++) {
+    if (baza[i].nazwa.toLowerCase() == tekst) {
+      znaleziony = baza[i];
+    }
+  }
+  if (znaleziony == null) {
+    document.getElementById("komunikat").innerText = "Nie znaleziono ciała: " + pole.value;
+    return;
+  }
+  var cialo = znajdzCialo(znaleziony.id);
+  if (cialo.zaw && !zaawansowany) {
+    ustawWidok(true);
+    przesunCiala();
+  }
+  wybrane = cialo.id;
+  pokazDane(cialo.id);
+  przX = -(cialo.x - 300) * zoom;
+  przY = -(cialo.y - 300) * zoom;
+}
+
+function wypelnijListeCial() {
+  var lista = document.getElementById("listaCial");
+  for (var i = 0; i < baza.length; i++) {
+    lista.innerHTML += "<option value='" + baza[i].nazwa + "'></option>";
+  }
+}
+
+function pokazTempo() {
+  document.getElementById("suwak").value = tempo;
+  var dniNaSekunde = Math.round(1.45 * tempo * 1000 / 30);
+  document.getElementById("tempoTekst").innerText = "ok. " + dniNaSekunde + " dni na sekundę";
+  if (pauza) {
+    document.getElementById("pauza").innerText = "Start";
+  } else {
+    document.getElementById("pauza").innerText = "Pauza";
+  }
+}
+
+document.getElementById("szukaj").addEventListener("change", szukajCiala);
+document.getElementById("pauza").addEventListener("click", function () { pauza = !pauza; pokazTempo(); });
+document.getElementById("wolniej").addEventListener("click", function () { tempo = Math.max(0.1, tempo / 2); pokazTempo(); });
+document.getElementById("szybciej").addEventListener("click", function () { tempo = Math.min(8, tempo * 2); pokazTempo(); });
+document.getElementById("suwak").addEventListener("input", function () { tempo = parseFloat(this.value); pokazTempo(); });
+document.getElementById("dataSym").addEventListener("change", function () {
+  var nowa = new Date(this.value);
+  if (!isNaN(nowa)) {
+    dataSym = nowa;
+  }
 });
+document.getElementById("dzis").addEventListener("click", function () { dataSym = new Date(); });
+document.getElementById("wysrodkuj").addEventListener("click", function () { zoom = 1; przX = 0; przY = 0; });
 
 document.getElementById("plus").addEventListener("click", function () { zmienMase(5); });
 document.getElementById("minus").addEventListener("click", function () { zmienMase(-5); });
@@ -572,6 +824,8 @@ wypelnijListy();
 porownaj();
 document.getElementById("wysokoscOrbity").addEventListener("input", policzDeltaV);
 policzDeltaV();
+wypelnijListeCial();
+pokazTempo();
 
 przesunCiala();
 setInterval(petla, 30);
